@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import { Dna, Clock, BarChart3, ArrowRight, Trophy, TrendingUp } from "lucide-react";
+import { BackgroundMusicPlayer } from "@/components/background-music-player";
 
 export default function Posttest() {
   const [, navigate] = useLocation();
@@ -235,6 +236,9 @@ export default function Posttest() {
           showFeedback={true}
           selectedAnswer={answers[currentQuestion]}
         />
+        
+        {/* Background Music Player */}
+        <BackgroundMusicPlayer musicTrack="study" />
       </div>
     </div>
   );

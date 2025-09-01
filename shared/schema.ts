@@ -37,7 +37,7 @@ export const users = pgTable("users", {
 // Game progress and scores
 export const gameProgress = pgTable("game_progress", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  userId: varchar("user_id").notNull().references(() => users.id),
+  userId: varchar("user_id").notNull().unique().references(() => users.id),
   pretestScore: integer("pretest_score").default(0),
   posttestScore: integer("posttest_score").default(0),
   totalScore: integer("total_score").default(0),

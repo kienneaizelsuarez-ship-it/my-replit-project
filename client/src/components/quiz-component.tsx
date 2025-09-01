@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { CheckCircle, XCircle } from "lucide-react";
+import { CheckCircle, XCircle, ArrowRight } from "lucide-react";
 
 interface Question {
   id: number;
@@ -27,6 +27,8 @@ export function QuizComponent({
   selectedAnswer 
 }: QuizComponentProps) {
   const [answered, setAnswered] = useState(false);
+  const [showContinue, setShowContinue] = useState(false);
+  const [selectedChoice, setSelectedChoice] = useState<string>("");
   const [feedback, setFeedback] = useState<{ show: boolean; isCorrect: boolean; message: string }>({
     show: false,
     isCorrect: false,
@@ -38,23 +40,34 @@ export function QuizComponent({
 
     const isCorrect = selected === question.correctAnswer;
     setAnswered(true);
+    setSelectedChoice(selected);
     
     if (showFeedback) {
       setFeedback({
         show: true,
         isCorrect,
         message: isCorrect 
-          ? "✅ Correct!" 
-          : `❌ Oops, the correct answer is ${question.correctAnswer}.`
+          ? "✅ Correct! Well done!" 
+          : `❌ Not quite right. The correct answer is ${question.correctAnswer}.`
       });
+      
+      // Show continue button after feedback
+      setTimeout(() => {
+        setShowContinue(true);
+      }, 1000);
+    } else {
+      // Immediate proceed if no feedback
+      proceedToNext(selected);
     }
+  };
 
-    // Delay before calling onAnswer to show feedback
-    setTimeout(() => {
-      onAnswer(questionIndex, selected);
-      setAnswered(false);
-      setFeedback({ show: false, isCorrect: false, message: "" });
-    }, showFeedback ? 2000 : 0);
+  const proceedToNext = (selected: string) => {
+    onAnswer(questionIndex, selected);
+    // Reset state for next question
+    setAnswered(false);
+    setShowContinue(false);
+    setSelectedChoice("");
+    setFeedback({ show: false, isCorrect: false, message: "" });
   };
 
   return (
@@ -69,10 +82,10 @@ export function QuizComponent({
             {question.options.map((option) => (
               <label 
                 key={option.value}
-                className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all ${
+                className={`flex items-center p-4 border rounded-lg cursor-pointer transition-all duration-200 transform ${
                   selectedAnswer === option.value 
-                    ? 'border-primary bg-primary/5' 
-                    : 'border-border hover:bg-muted/50'
+                    ? 'border-primary bg-primary/5 scale-105' 
+                    : 'border-border hover:bg-muted/50 hover:scale-102'
                 } ${answered ? 'pointer-events-none' : ''}`}
                 data-testid={`option-${questionIndex}-${option.value}`}
               >
@@ -103,21 +116,34 @@ export function QuizComponent({
 
         {/* Feedback */}
         {feedback.show && (
-          <div className={`p-4 rounded-lg mb-4 ${
+          <div className={`p-6 rounded-lg mb-4 transition-all duration-300 transform ${
             feedback.isCorrect 
               ? 'bg-green-50 border border-green-200 text-green-800' 
               : 'bg-red-50 border border-red-200 text-red-800'
           }`} data-testid={`feedback-${questionIndex}`}>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 mb-3">
               {feedback.isCorrect ? (
-                <CheckCircle className="w-5 h-5 text-green-600" />
+                <CheckCircle className="w-6 h-6 text-green-600" />
               ) : (
-                <XCircle className="w-5 h-5 text-red-600" />
+                <XCircle className="w-6 h-6 text-red-600" />
               )}
-              <span className="font-medium">{feedback.message}</span>
+              <span className="font-semibold text-lg">{feedback.message}</span>
             </div>
             {question.explanation && !feedback.isCorrect && (
-              <p className="text-sm mt-2 opacity-90">{question.explanation}</p>
+              <div className="mb-4">
+                <p className="font-medium mb-2">Explanation:</p>
+                <p className="text-sm leading-relaxed">{question.explanation}</p>
+              </div>
+            )}
+            {showContinue && (
+              <Button
+                onClick={() => proceedToNext(selectedChoice)}
+                className="mt-4 bg-primary hover:bg-primary/90"
+                data-testid={`continue-${questionIndex}`}
+              >
+                <ArrowRight className="w-4 h-4 mr-2" />
+                Continue to Next Question
+              </Button>
             )}
           </div>
         )}

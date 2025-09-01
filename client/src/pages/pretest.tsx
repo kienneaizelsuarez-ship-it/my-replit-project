@@ -11,6 +11,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { Dna, Clock, BarChart3, ArrowRight } from "lucide-react";
+import { BackgroundMusicPlayer } from "@/components/background-music-player";
 
 export default function Pretest() {
   const [, navigate] = useLocation();
@@ -203,6 +204,9 @@ export default function Pretest() {
           showFeedback={true}
           selectedAnswer={answers[currentQuestion]}
         />
+        
+        {/* Background Music Player */}
+        <BackgroundMusicPlayer musicTrack="focus" />
       </div>
     </div>
   );

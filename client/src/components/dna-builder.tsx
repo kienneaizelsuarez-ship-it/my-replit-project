@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dna, RotateCcw, Check, Sparkles } from "lucide-react";
+import { Dna, RotateCcw, Check, Sparkles, Trash2 } from "lucide-react";
 
 interface Nucleotide {
   base: 'A' | 'T' | 'G' | 'C';
@@ -54,12 +54,22 @@ export function DNABuilder({ onScoreUpdate, onComplete }: DNABuilderProps) {
   };
 
   const handleStrandClick = (strandIndex: 0 | 1, position: number) => {
-    if (!selectedBase) return;
-
     const currentStrand = strandIndex === 0 ? strand1 : strand2;
     const otherStrand = strandIndex === 0 ? strand2 : strand1;
     
-    if (currentStrand[position]) return; // Position already filled
+    // If position is filled and no base is selected, remove the nucleotide
+    if (currentStrand[position] && !selectedBase) {
+      handleRemoveNucleotide(strandIndex, position);
+      return;
+    }
+    
+    // If no base selected, return
+    if (!selectedBase) return;
+
+    // If position already filled, replace it
+    if (currentStrand[position]) {
+      handleRemoveNucleotide(strandIndex, position);
+    }
 
     const newStrand = [...currentStrand];
     newStrand[position] = { base: selectedBase, position };
@@ -94,6 +104,43 @@ export function DNABuilder({ onScoreUpdate, onComplete }: DNABuilderProps) {
     }
 
     setSelectedBase(null);
+  };
+
+  const handleRemoveNucleotide = (strandIndex: 0 | 1, position: number) => {
+    const currentStrand = strandIndex === 0 ? strand1 : strand2;
+    const otherStrand = strandIndex === 0 ? strand2 : strand1;
+    
+    if (!currentStrand[position]) return;
+    
+    // Check if this was a correctly paired nucleotide
+    const wasPaired = currentStrand[position]?.paired;
+    if (wasPaired) {
+      setScore(prev => Math.max(0, prev - 15));
+      setCompletedPairs(prev => Math.max(0, prev - 1));
+      
+      // Remove pairing status from the opposite strand
+      if (otherStrand[position]) {
+        const updatedOtherStrand = otherStrand.map((n, i) => 
+          i === position && n ? { ...n, paired: false } : n
+        );
+        
+        if (strandIndex === 0) {
+          setStrand2(updatedOtherStrand);
+        } else {
+          setStrand1(updatedOtherStrand);
+        }
+      }
+    }
+    
+    // Remove the nucleotide
+    const newStrand = [...currentStrand];
+    newStrand[position] = null;
+    
+    if (strandIndex === 0) {
+      setStrand1(newStrand);
+    } else {
+      setStrand2(newStrand);
+    }
   };
 
   const handleReset = () => {
@@ -294,14 +341,27 @@ export function DNABuilder({ onScoreUpdate, onComplete }: DNABuilderProps) {
             </Button>
           </div>
 
-          {selectedBase && (
-            <div className="mt-4 p-4 bg-primary/10 border border-primary/20 rounded-lg">
-              <p className="text-sm text-primary">
-                Selected: <span className="font-mono font-bold">{selectedBase}</span> - 
-                Click on an empty position to place this nucleotide
-              </p>
+          <div className="mt-4 space-y-3">
+            {selectedBase && (
+              <div className="p-4 bg-primary/10 border border-primary/20 rounded-lg">
+                <p className="text-sm text-primary">
+                  Selected: <span className="font-mono font-bold">{selectedBase}</span> - 
+                  Click on an empty position to place this nucleotide
+                </p>
+              </div>
+            )}
+            
+            <div className="p-4 bg-muted rounded-lg">
+              <h4 className="font-semibold text-sm text-foreground mb-2">How to Use:</h4>
+              <ul className="text-xs text-muted-foreground space-y-1">
+                <li>• Select a nucleotide (A, T, G, C) from the palette above</li>
+                <li>• Click on empty positions to place nucleotides</li>
+                <li>• Click on placed nucleotides to remove them</li>
+                <li>• Build complementary base pairs: A-T and G-C</li>
+                <li>• Green rings show correctly paired nucleotides</li>
+              </ul>
             </div>
-          )}
+          </div>
         </CardContent>
       </Card>
     </div>

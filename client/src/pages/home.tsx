@@ -23,6 +23,7 @@ import {
   Gamepad2
 } from "lucide-react";
 import { useLocation } from "wouter";
+import { BackgroundMusicPlayer } from "@/components/background-music-player";
 
 const lessons = [
   {
@@ -373,6 +374,9 @@ export default function Home() {
           </Card>
         </div>
       </main>
+      
+      {/* Background Music Player */}
+      <BackgroundMusicPlayer musicTrack="peaceful" />
     </div>
   );
 }
